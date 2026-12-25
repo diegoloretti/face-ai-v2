@@ -10,11 +10,13 @@ import { Result } from './pages/Result'
 import { ThankYou } from './pages/ThankYou'
 import { StatusBadge } from './components/StatusBadge'
 import { verifyDeclaration } from './services/api'
+import { mapErrorToMessage } from './lib/errors'
 import { env } from './env'
 
 export function App() {
   const { state, dispatch } = useSession()
   const [confirmingDeclaration, setConfirmingDeclaration] = useState(false)
+  const [declarationError, setDeclarationError] = useState<string | null>(null)
 
   useEffect(() => {
     if (env.VITE_USE_MOCK_API) return
@@ -29,13 +31,15 @@ export function App() {
     if (!state.verifyResponse) return
     if (confirmingDeclaration) return
     setConfirmingDeclaration(true)
+    setDeclarationError(null)
     try {
       const decl = await verifyDeclaration(state.sessionId, state.verifyResponse.jwt)
       dispatch({ type: 'DECLARATION_CONFIRMED', response: decl })
     } catch (err) {
       console.error('verify_declaration_failed', err)
+      setDeclarationError(mapErrorToMessage(err, 'INTERNAL'))
+    } finally {
       setConfirmingDeclaration(false)
-      dispatch({ type: 'DECLARATION_REFUSED' })
     }
   }
 
@@ -66,6 +70,7 @@ export function App() {
           onConfirm={handleDeclarationConfirmed}
           onRefuse={() => dispatch({ type: 'DECLARATION_REFUSED' })}
           submitting={confirmingDeclaration}
+          error={declarationError}
         />
       )
     case 'result': {

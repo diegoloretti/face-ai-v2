@@ -6,10 +6,12 @@ export function DeclarationRequired({
   onConfirm,
   onRefuse,
   submitting = false,
+  error = null,
 }: {
   onConfirm: () => void
   onRefuse: () => void
   submitting?: boolean
+  error?: string | null
 }) {
   const [checked, setChecked] = useState(false)
 
@@ -40,6 +42,15 @@ export function DeclarationRequired({
               este conteúdo.
             </span>
           </label>
+          {error && (
+            <div className="cam-warning" role="alert">
+              <Icon.warn className="cam-warning-icon" />
+              <div>
+                <div className="cam-warning-text">Não conseguimos registrar sua declaração</div>
+                <div className="cam-warning-hint">{error}</div>
+              </div>
+            </div>
+          )}
           <div className="actions actions-pinned">
             <button
               type="button"
@@ -58,7 +69,7 @@ export function DeclarationRequired({
               aria-disabled={!checked || submitting}
             >
               {submitting && <span className="spinner" aria-hidden="true" />}
-              {submitting ? 'Confirmando...' : 'Confirmar declaração'}
+              {submitting ? 'Confirmando...' : error ? 'Tentar de novo' : 'Confirmar declaração'}
             </button>
           </div>
         </div>
