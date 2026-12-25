@@ -7,7 +7,10 @@ const MOTIVO_PT: Record<string, string> = {
   faixa_etaria_minor: 'Faixa etária estimada abaixo do permitido.',
   liveness_fail: 'Não conseguimos confirmar sua presença.',
   antispoof_fail: 'Detectamos uso de foto ou tela.',
+  blink_missing: 'Não detectamos suas piscadas.',
+  composite_fail: 'Não conseguimos confirmar sua presença. Tente em um ambiente bem iluminado.',
 }
+const MOTIVO_DESCONHECIDO = 'Não foi possível concluir a verificação.'
 
 export function Result({
   response,
@@ -25,7 +28,7 @@ export function Result({
       ? 'aprovado_com_declaracao'
       : response.decisao
 
-  const motivoPt = response.motivo ? (MOTIVO_PT[response.motivo] ?? response.motivo) : null
+  const motivoPt = response.motivo ? (MOTIVO_PT[response.motivo] ?? MOTIVO_DESCONHECIDO) : null
 
   return (
     <main className="screen">

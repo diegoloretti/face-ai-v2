@@ -67,6 +67,23 @@ describe('Result', () => {
     expect(screen.getByText(/estimada abaixo do permitido/i)).toBeInTheDocument()
   })
 
+  it.each([
+    ['composite_fail', /não conseguimos confirmar sua presença/i],
+    ['blink_missing', /não detectamos suas piscadas/i],
+    ['motivo_novo_da_api', /não foi possível concluir a verificação/i],
+  ])('mostra uma frase, e não o código, para o motivo %s', (motivo, frase) => {
+    render(
+      <Result
+        response={{ ...recusado, motivo }}
+        declarationConfirmed={false}
+        onRetry={() => {}}
+        onRestart={() => {}}
+      />,
+    )
+    expect(screen.getByText(frase)).toBeInTheDocument()
+    expect(screen.queryByText(motivo)).not.toBeInTheDocument()
+  })
+
   it('botão "Voltar ao início" chama onRestart', async () => {
     const onRestart = vi.fn()
     render(
