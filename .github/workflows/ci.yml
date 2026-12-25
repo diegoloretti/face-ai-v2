@@ -107,7 +107,8 @@ jobs:
           echo "audit LGPD OK - sem persistência sensível"
 
   e2e:
-    runs-on: ubuntu-latest
+    # O Playwright 1.60 não instala o Chromium no ubuntu-latest (26.04).
+    runs-on: ubuntu-24.04
     needs: [test-web, audit-lgpd-no-storage]
     timeout-minutes: 15
     steps:
