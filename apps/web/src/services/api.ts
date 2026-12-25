@@ -120,6 +120,15 @@ export async function verifyDeclarationMock(
   }
 }
 
+// fetch rejeita com TypeError quando não há conexão, com texto diferente em cada navegador.
+async function post(path: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(`${env.VITE_API_URL}${path}`, { method: 'POST', ...init })
+  } catch {
+    throw Object.assign(new Error('network_error'), { name: 'NetworkError' })
+  }
+}
+
 export async function verify(
   photo: Blob,
   features: ClientFeatures,
@@ -135,10 +144,7 @@ export async function verify(
   formData.append('sessionId', sessionId)
   formData.append('local', local)
 
-  const res = await fetch(`${env.VITE_API_URL}/verify`, {
-    method: 'POST',
-    body: formData,
-  })
+  const res = await post('/verify', { body: formData })
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
     throw Object.assign(new Error('verify_failed'), {
@@ -157,8 +163,7 @@ export async function verifyDeclaration(
   if (env.VITE_USE_MOCK_API) {
     return verifyDeclarationMock(sessionId, previousJwt)
   }
-  const res = await fetch(`${env.VITE_API_URL}/verify-declaration`, {
-    method: 'POST',
+  const res = await post('/verify-declaration', {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       sessionId,

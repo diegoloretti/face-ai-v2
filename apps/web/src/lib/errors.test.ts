@@ -28,6 +28,34 @@ describe('mapErrorToMessage', () => {
     expect(mapErrorToMessage('LIVENESS_FAIL')).toBe(ERROR_MAP.LIVENESS_FAIL)
   })
 
+  it.each([
+    'invalid_payload',
+    'photo_too_large',
+    'photo_wrong_type',
+    'no_face',
+    'multiple_faces',
+    'liveness_fail',
+    'antispoof_fail',
+    'rate_limit',
+    'invalid_jwt',
+    'jwt_expired',
+    'jwt_decision_mismatch',
+    'session_mismatch',
+    'internal',
+  ])('mapeia o código %s da API', (code) => {
+    const err = Object.assign(new Error('verify_failed'), { name: code })
+    expect(mapErrorToMessage(err)).toBe(ERROR_MAP[code.toUpperCase()])
+    expect(mapErrorToMessage(err)).not.toBe(ERROR_MAP.UNKNOWN)
+  })
+
+  it('mapeia código que vem no message', () => {
+    expect(mapErrorToMessage(new Error('NO_FACE'))).toBe(ERROR_MAP.NO_FACE)
+  })
+
+  it('usa o fallback pedido quando não conhece o erro', () => {
+    expect(mapErrorToMessage(new Error('toBlob failed'), 'INTERNAL')).toBe(ERROR_MAP.INTERNAL)
+  })
+
   it('retorna mensagem UNKNOWN se código desconhecido', () => {
     expect(mapErrorToMessage('xyz_inexistente')).toBe(ERROR_MAP.UNKNOWN)
   })

@@ -1,3 +1,5 @@
+// Códigos em maiúsculas; a API manda os mesmos em minúsculas (apps/api/src/lib/errors.ts)
+// e mapErrorToMessage aceita os dois.
 export const ERROR_MAP: Record<string, string> = {
   NotAllowedError: 'Permissão da câmera negada. Habilite nas configurações do navegador.',
   NotFoundError: 'Câmera não encontrada no dispositivo.',
@@ -10,18 +12,28 @@ export const ERROR_MAP: Record<string, string> = {
   NO_FACE: 'Nenhum rosto detectado. Centralize seu rosto no oval.',
   MULTIPLE_FACES: 'Mais de uma pessoa detectada. Fique sozinho na frente da câmera.',
   RATE_LIMIT: 'Muitas tentativas. Tente novamente em alguns minutos.',
+  PHOTO_TOO_LARGE: 'A foto ficou grande demais. Tire outra.',
+  PHOTO_WRONG_TYPE: 'Formato de foto não aceito. Tente em outro navegador.',
+  INVALID_JWT: 'Sua verificação expirou. Recarregue a página e comece de novo.',
+  JWT_EXPIRED: 'Sua verificação expirou. Recarregue a página e comece de novo.',
+  JWT_DECISION_MISMATCH: 'Sua verificação não vale mais. Recarregue a página e comece de novo.',
+  SESSION_MISMATCH: 'Sua verificação não vale mais. Recarregue a página e comece de novo.',
   INVALID_PAYLOAD: 'Dados inválidos. Recarregue a página.',
   INTERNAL: 'Erro temporário. Tente novamente.',
   UNKNOWN: 'Verifique a câmera e as permissões do navegador.',
 }
 
-export function mapErrorToMessage(err: unknown): string {
-  if (err == null) return ERROR_MAP.UNKNOWN
-  if (typeof err === 'string') {
-    return ERROR_MAP[err] ?? ERROR_MAP.UNKNOWN
+// O código vem no `name` (API, câmera) ou no `message` (extractClientFeatures).
+// `fallback`: UNKNOWN fala da câmera; fora dela, use INTERNAL.
+export function mapErrorToMessage(
+  err: unknown,
+  fallback: 'UNKNOWN' | 'INTERNAL' = 'UNKNOWN',
+): string {
+  const codes = err instanceof Error ? [err.name, err.message] : [err]
+  for (const code of codes) {
+    if (typeof code !== 'string') continue
+    const message = ERROR_MAP[code] ?? ERROR_MAP[code.toUpperCase()]
+    if (message) return message
   }
-  if (err instanceof Error && err.name) {
-    return ERROR_MAP[err.name] ?? ERROR_MAP.UNKNOWN
-  }
-  return ERROR_MAP.UNKNOWN
+  return ERROR_MAP[fallback]
 }

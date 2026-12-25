@@ -72,6 +72,7 @@ export function Camera({
   const [blinkStatus, setBlinkStatus] = useState<'waiting' | 'complete' | 'timeout'>('waiting')
   const [calibrationPhase, setCalibrationPhase] = useState<'collecting' | 'ready'>('collecting')
   const [capturing, setCapturing] = useState(false)
+  const [captureError, setCaptureError] = useState<string | null>(null)
 
   const reportBlinkDebug = useCallback(
     (outcome: 'completed' | 'timeout') => {
@@ -223,6 +224,7 @@ export function Camera({
     const video = videoRef.current
     if (!video || !human || capturing) return
     setCapturing(true)
+    setCaptureError(null)
     performance.mark('flow-capture-start')
     try {
       const result = await human.detect(video)
@@ -265,7 +267,9 @@ export function Camera({
         // performance.measure throws if a mark is absent (e.g. direct entry into Camera without Consent).
       }
       onResponse(response)
-    } catch {
+    } catch (err) {
+      console.error('capture_failed', err)
+      setCaptureError(mapErrorToMessage(err, 'INTERNAL'))
       setCapturing(false)
     }
   }
@@ -311,7 +315,10 @@ export function Camera({
     capturing: 'info',
   }
 
-  const statusMsg = fatalError ? mapErrorToMessage(fatalError) : STATE_COPY[uiState]
+  const statusMsg = fatalError
+    ? mapErrorToMessage(fatalError)
+    : (captureError ?? STATE_COPY[uiState])
+  const statusTone = captureError ? 'error' : STATE_TONE[uiState]
 
   return (
     <main className="screen screen-camera">
@@ -332,7 +339,7 @@ export function Camera({
               </button>
             </div>
           ) : (
-            <div className={`status-row status-${STATE_TONE[uiState]}`} aria-live="polite">
+            <div className={`status-row status-${statusTone}`} aria-live="polite">
               <span className="status-dot" aria-hidden="true" />
               <span className="status-text">{statusMsg}</span>
             </div>
